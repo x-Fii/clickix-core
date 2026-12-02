@@ -839,6 +839,20 @@ export default function InstallationReportForm() {
   const sectionClass = 'bg-card border border-border rounded-xl p-5 space-y-4';
   const rowClass = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
   const jobLocked = form.status === 'scheduled' || form.status === 'completed' || form.status === 'cancelled';
+  // A new license is created against the report's saved client and site, so open
+  // the dialog only when both are real records.
+  const openAddLicense = (si) => {
+    if (!form.client_id || !form.site_id || isStagedClientId || isStagedSiteId) {
+      toast({
+        title: 'Select a client and site first',
+        description: 'A new license is saved against the report\'s client and site.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    setAddLicenseForSection(si);
+    setShowAddLicense(true);
+  };
   const isImage = (url) => /\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(url || '');
 
   if (isEdit && isLoadingExisting) return (
@@ -1123,7 +1137,7 @@ export default function InstallationReportForm() {
                         setTimeout(() => {
                           setCommissionLicenseSearch(prev => ({ ...prev, [si]: undefined }));
                           setCommissionLicenseOpen(prev => ({ ...prev, [si]: false }));
-                        }, 150);
+                        }, 250);
                       }}
                       placeholder="Select license name"
                     />
@@ -1136,18 +1150,9 @@ export default function InstallationReportForm() {
                       <button
                         type="button"
                         disabled={jobLocked || form.report_type !== 'commissioning'}
+                        onMouseDown={e => e.preventDefault()}
                         onClick={() => {
-                          if (!form.client_id || !form.site_id || isStagedClientId || isStagedSiteId) {
-                            toast({
-                              title: 'Select a client and site first',
-                              description: 'A new license is saved against the report\'s saved client and site.',
-                              variant: 'destructive',
-                            });
-                            setCommissionLicenseOpen(prev => ({ ...prev, [si]: false }));
-                            return;
-                          }
-                          setAddLicenseForSection(si);
-                          setShowAddLicense(true);
+                          openAddLicense(si);
                           setCommissionLicenseOpen(prev => ({ ...prev, [si]: false }));
                           setCommissionLicenseSearch(prev => ({ ...prev, [si]: undefined }));
                         }}
@@ -1164,6 +1169,7 @@ export default function InstallationReportForm() {
                             <button
                               key={inv.id || inv.temp_id}
                               type="button"
+                              onMouseDown={e => e.preventDefault()}
                               onClick={() => {
                                 selectCommissionLicense(si, inv.id || inv.temp_id);
                                 setCommissionLicenseSearch(prev => ({ ...prev, [si]: undefined }));
@@ -1186,6 +1192,9 @@ export default function InstallationReportForm() {
                 </div>
 
 
+                  <Button type="button" size="sm" variant="outline" className="gap-1 shrink-0 text-xs" onClick={() => openAddLicense(si)} disabled={jobLocked}>
+                    <Plus size={12} /> Add License
+                  </Button>
                   <button type="button" onClick={() => removeSection(si)} className="text-muted-foreground hover:text-destructive shrink-0">
                     <Trash2 size={14} />
                   </button>
