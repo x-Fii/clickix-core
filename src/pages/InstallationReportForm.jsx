@@ -839,13 +839,13 @@ export default function InstallationReportForm() {
   const sectionClass = 'bg-card border border-border rounded-xl p-5 space-y-4';
   const rowClass = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
   const jobLocked = form.status === 'scheduled' || form.status === 'completed' || form.status === 'cancelled';
-  // A new license is created against the report's saved client and site, so open
-  // the dialog only when both are real records.
+  // The dialog always opens so the click always responds; it explains inside
+  // when the report has no saved client/site to attach the license to.
   const openAddLicense = (si) => {
-    if (!form.client_id || !form.site_id || isStagedClientId || isStagedSiteId) {
+    if (jobLocked) {
       toast({
-        title: 'Select a client and site first',
-        description: 'A new license is saved against the report\'s client and site.',
+        title: 'This report is locked',
+        description: `Licenses can only be added while the report status is Pending (currently ${form.status}).`,
         variant: 'destructive',
       });
       return;
@@ -853,6 +853,7 @@ export default function InstallationReportForm() {
     setAddLicenseForSection(si);
     setShowAddLicense(true);
   };
+  const licenseContextMissing = !form.client_id || !form.site_id || isStagedClientId || isStagedSiteId;
   const isImage = (url) => /\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(url || '');
 
   if (isEdit && isLoadingExisting) return (
@@ -1048,6 +1049,7 @@ export default function InstallationReportForm() {
           linkedSiteId={form.site_id}
           linkedSiteName={form.site_name}
           linkedStagedSiteTempId={isStagedSiteId ? form.site_id : ''}
+          contextMissing={licenseContextMissing}
           onConfirm={(fields) => stageNewLicense(fields, addLicenseForSection)}
         />
 
@@ -1192,7 +1194,7 @@ export default function InstallationReportForm() {
                 </div>
 
 
-                  <Button type="button" size="sm" variant="outline" className="gap-1 shrink-0 text-xs" onClick={() => openAddLicense(si)} disabled={jobLocked}>
+                  <Button type="button" size="sm" variant="outline" className="gap-1 shrink-0 text-xs" onClick={() => openAddLicense(si)}>
                     <Plus size={12} /> Add License
                   </Button>
                   <button type="button" onClick={() => removeSection(si)} className="text-muted-foreground hover:text-destructive shrink-0">
@@ -1827,7 +1829,7 @@ function AddSiteDialog({ open, onOpenChange, clients = [], sites = [], isAdmin =
     </Dialog>
   );
 }
-function AddLicenseDialog({ open, onOpenChange, inventoryItems = [], stagedLicenses = [], linkedClientId = '', linkedClientName = '', linkedSiteId = '', linkedSiteName = '', outlet = '', onConfirm, busy }) {
+function AddLicenseDialog({ open, onOpenChange, inventoryItems = [], stagedLicenses = [], linkedClientId = '', linkedClientName = '', linkedSiteId = '', linkedSiteName = '', outlet = '', contextMissing = false, onConfirm, busy }) {
   const build = () => ({ license_name: '', license_number: '', pc_sku: '', tv_sku: '', processor: '', anydesk: '', outlet: outlet || '', client_id: linkedClientId || '', client_name: linkedClientName || '', site_id: linkedSiteId || '', site_name: linkedSiteName || '' });
   const [draft, setDraft] = useState(build);
   const [conflict, setConflict] = useState(null);
@@ -1837,7 +1839,7 @@ function AddLicenseDialog({ open, onOpenChange, inventoryItems = [], stagedLicen
   useEffect(() => { if (open) { setDraft(build()); setConflict(null); setError(''); } }, [open, linkedClientId, linkedClientName, linkedSiteId, linkedSiteName, outlet]);
   const setField = (field, value) => setDraft(d => ({ ...d, [field]: value }));
   const checkAndConfirm = async () => {
-    if (!draft.license_number.trim() || pendingRef.current || busy) return;
+    if (!draft.license_number.trim() || pendingRef.current || busy || contextMissing) return;
     const found = findLicenseNumberConflict(draft.license_number, { inventoryItems, stagedLicenses });
     setConflict(found);
     if (found) return;
@@ -1867,9 +1869,14 @@ function AddLicenseDialog({ open, onOpenChange, inventoryItems = [], stagedLicen
           <div className="space-y-1"><Label>AnyDesk</Label><Input value={draft.anydesk} onChange={e => setField('anydesk', e.target.value)} placeholder="AnyDesk ID" /></div>
           <div className="space-y-1 sm:col-span-2"><Label>Outlet</Label><Input value={draft.outlet} onChange={e => setField('outlet', e.target.value)} placeholder="Outlet (distinct from site name)" /></div>
           <div className="space-y-1 sm:col-span-2 text-xs text-muted-foreground border-t border-border pt-2">Linked to {draft.client_name || '—'} · {draft.site_name || '—'}</div>
+          {contextMissing && (
+            <div className="sm:col-span-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
+              Select a client and site on the report first. A new license is saved against them and then attached to this section.
+            </div>
+          )}
         </fieldset>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <DialogFooter><Button type="button" variant="outline" disabled={locked} onClick={() => handleClose(false)}>Cancel</Button><Button type="button" onClick={checkAndConfirm} disabled={locked || !draft.license_number.trim() || !!conflict}>{locked ? 'Saving...' : 'Add License'}</Button></DialogFooter>
+        <DialogFooter><Button type="button" variant="outline" disabled={locked} onClick={() => handleClose(false)}>Cancel</Button><Button type="button" onClick={checkAndConfirm} disabled={locked || contextMissing || !draft.license_number.trim() || !!conflict}>{locked ? 'Saving...' : 'Add License'}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
