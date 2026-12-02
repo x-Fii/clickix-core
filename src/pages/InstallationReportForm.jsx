@@ -297,10 +297,14 @@ export default function InstallationReportForm() {
     if (!client || !site) throw new Error('Select a saved client and site first.');
     const latest = await base44.entities.Inventory.list();
     if (findLicenseNumberConflict(fields.license_number.trim(), { inventoryItems: latest, stagedLicenses })) throw new Error('License number already exists. Use a unique license number.');
-    return persistMaster('Inventory', { ...fields, license_name: fields.license_name.trim(), license_number: fields.license_number.trim(), client_id: client.id, client: client.company_name, site_id: site.id, site_name: site.site_name, outlet: fields.outlet || '' }, record => {
-      setForm(f => ({ ...f, equipment_sections: (f.equipment_sections || []).map((sec, index) => index !== sectionIndex ? sec : { ...sec, section_name: record.license_name, license_key: record.license_number, inventory_id: record.id, staged_inventory_temp_id: '', items: (sec.items || []).map(item => item.device_name === 'PC' ? { ...item, anydesk: record.anydesk || '' } : item) }) }));
+    const saved = await persistMaster('Inventory', { ...fields, license_name: fields.license_name.trim(), license_number: fields.license_number.trim(), client_id: client.id, client: client.company_name, site_id: site.id, site_name: site.site_name, outlet: fields.outlet || '' }, record => {
+      setForm(f => ({ ...f, equipment_sections: (f.equipment_sections || []).map((sec, index) => index !== sectionIndex ? sec : { ...sec, section_name: record.license_name, license_key: record.license_number, inventory_id: record.id, staged_inventory_temp_id: '', items: (sec.items || []).map(item => item.device_type === 'PC' ? { ...item, anydesk: record.anydesk || '' } : item) }) }));
       setShowAddLicense(false); setAddLicenseForSection(null);
     });
+    // persistMaster reports failures by returning false; surface it in the dialog
+    // instead of leaving it silently open.
+    if (!saved) throw new Error('The license could not be saved. Please try again.');
+    return saved;
   };
 
   // Seed the form from the loaded report exactly once per report id. Doing
@@ -1133,6 +1137,15 @@ export default function InstallationReportForm() {
                         type="button"
                         disabled={jobLocked || form.report_type !== 'commissioning'}
                         onClick={() => {
+                          if (!form.client_id || !form.site_id || isStagedClientId || isStagedSiteId) {
+                            toast({
+                              title: 'Select a client and site first',
+                              description: 'A new license is saved against the report\'s saved client and site.',
+                              variant: 'destructive',
+                            });
+                            setCommissionLicenseOpen(prev => ({ ...prev, [si]: false }));
+                            return;
+                          }
                           setAddLicenseForSection(si);
                           setShowAddLicense(true);
                           setCommissionLicenseOpen(prev => ({ ...prev, [si]: false }));
