@@ -806,7 +806,16 @@ export default function InstallationReportForm() {
     const blob = await res.blob();
     const file = new File([blob], 'signature.png', { type: 'image/png' });
     const { file_url } = await base44.integrations.Core.UploadFile({ file });
-    setForm(f => ({ ...f, ack_signature: file_url, ack_timestamp: new Date().toISOString() }));
+    setForm(f => ({ ...f, ack_signature: file_url, ack_timestamp: f.ack_timestamp || new Date().toISOString() }));
+  };
+
+  // ISO string <-> datetime-local value for the editable "Signed on" date
+  const toDateTimeLocal = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   };
 
   const NUMBER_FIELDS = ['quantity', 'num_ports', 'num_gang'];
@@ -1671,6 +1680,16 @@ export default function InstallationReportForm() {
               <Label>Phone</Label>
               <Input value={form.ack_phone} onChange={e => set('ack_phone', e.target.value)} placeholder="Phone number" />
             </div>
+          </div>
+          <div className="space-y-1 max-w-sm">
+            <Label>Signed On (Date &amp; Time)</Label>
+            <Input
+              type="datetime-local"
+              step="1"
+              value={toDateTimeLocal(form.ack_timestamp)}
+              onChange={e => set('ack_timestamp', e.target.value ? new Date(e.target.value).toISOString() : '')}
+            />
+            <p className="text-xs text-muted-foreground">Printed as "Signed on" on the report and in the exported PDF. Leave empty to hide it.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
