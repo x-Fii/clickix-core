@@ -9,7 +9,7 @@ import {
   ToastViewport,
 } from "@/components/ui/toast";
 
-const TOAST_DURATION = 2500;
+const TOAST_DURATION = 1500;
 
 function ToastItem({ id, title, description, action, onDismiss, duration = TOAST_DURATION, ...props }) {
   const dismissRef = useRef(onDismiss);
