@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, X, Save, CheckCircle, AlertTriangle, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import SectionNamePicker from '@/components/SectionNamePicker';
+import { ISSUE_TYPES } from '@/lib/issueTypes';
 const DEVICE_TYPES = ['PC', 'TV', 'Network Device', 'Cabling', 'CMS Software', 'Other'];
 const AFFECTED_DEVICE_TYPES = [
   'CMS', 'PC', 'TV', 'HDMI Extender', 'Cable', 'Others'
@@ -55,6 +56,7 @@ export default function L1DraftEditor({ report }) {
     l1_attended_staff_email: report.l1_attended_staff_email || '',
     l1_issue_statement: report.l1_issue_statement || '',
     l1_issue_pillar: Array.isArray(report.l1_issue_pillar) ? report.l1_issue_pillar : [],
+    l1_issue_type: report.l1_issue_type || '',
     l1_rectification_done: report.l1_rectification_done || '',
     l1_remarks: report.l1_remarks || '',
   });
@@ -438,6 +440,14 @@ export default function L1DraftEditor({ report }) {
               />
             )}
           </div>
+        </Field>
+        <Field label="Issue Type">
+          <Select value={form.l1_issue_type || undefined} onValueChange={(v) => setF('l1_issue_type', v)}>
+            <SelectTrigger className="bg-background"><SelectValue placeholder="Select issue type" /></SelectTrigger>
+            <SelectContent>
+              {ISSUE_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </Field>
         <Field label="Rectification Done">
           <Textarea value={form.l1_rectification_done} onChange={(e) => setF('l1_rectification_done', e.target.value)} placeholder="Describe the rectification actions taken..." className="bg-background resize-none" rows={3} />

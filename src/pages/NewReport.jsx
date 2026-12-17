@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Plus, X, CheckCircle, AlertTriangle, Clock, Save, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import SectionNamePicker from '@/components/SectionNamePicker';
+import { ISSUE_TYPES } from '@/lib/issueTypes';
 const DEVICE_TYPES = ['PC', 'TV', 'Network Device', 'Cabling', 'CMS Software', 'Other'];
 
 const AFFECTED_DEVICE_TYPES = [
@@ -131,6 +132,7 @@ export default function NewReport() {
     do_number: '',
     l1_issue_statement: '',
     l1_issue_pillar: [],
+    l1_issue_type: '',
     l1_rectification_done: '',
     l1_remarks: '',
     whatsapp_response_id: '',
@@ -597,6 +599,14 @@ const addAffectedDeviceItem = (sectionIndex, deviceType) => {
                 )}
               </div>
             </Field>
+            <Field label="Issue Type">
+              <Select value={form.l1_issue_type || undefined} onValueChange={v => setF('l1_issue_type', v)}>
+                <SelectTrigger className="bg-background"><SelectValue placeholder="Select issue type" /></SelectTrigger>
+                <SelectContent>
+                  {ISSUE_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </Field>
             <Field label="Rectification Done">
               <Textarea value={form.l1_rectification_done} onChange={e => setF('l1_rectification_done', e.target.value)} placeholder="Describe the rectification actions taken..." className="bg-background resize-none" rows={3} />
             </Field>
@@ -895,6 +905,12 @@ const addAffectedDeviceItem = (sectionIndex, deviceType) => {
                 ? form.l1_issue_pillar
                 : []
               ).join(', ') || (
+                <span className="italic text-muted-foreground">—</span>
+              )}
+            </p>
+            <p>
+              • <span className="text-muted-foreground">Issue Type:</span>{' '}
+              {form.l1_issue_type || (
                 <span className="italic text-muted-foreground">—</span>
               )}
             </p>

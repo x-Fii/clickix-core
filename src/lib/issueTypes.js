@@ -1,0 +1,1 @@
+export const ISSUE_TYPES = ['Hardware', 'Software', 'Network', 'Content', 'User', 'Other'];

@@ -1494,6 +1494,12 @@ export default function ReportDetail() {
                   <div style={{ fontSize: '12px', color: '#111827' }}>{report.l1_issue_pillar.filter(Boolean).join(', ')}</div>
                 </div>
               }
+              {report.l1_issue_type &&
+              <div style={{ marginTop: '10px' }}>
+                  <div style={{ fontSize: '9px', fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>ISSUE TYPE</div>
+                  <div style={{ fontSize: '12px', color: '#111827' }}>{report.l1_issue_type}</div>
+                </div>
+              }
               {report.l1_rectification_done &&
               <div style={{ marginTop: '10px' }}>
                   <div style={{ fontSize: '9px', fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>RECTIFICATION DONE</div>

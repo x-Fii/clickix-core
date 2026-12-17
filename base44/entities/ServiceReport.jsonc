@@ -109,6 +109,17 @@
         "type": "string"
       }
     },
+    "l1_issue_type": {
+      "type": "string",
+      "enum": [
+        "Hardware",
+        "Software",
+        "Network",
+        "Content",
+        "User",
+        "Other"
+      ]
+    },
     "l1_rectification_done": {
       "type": "string"
     },

@@ -30,7 +30,7 @@ export default function L1ReadOnly({ report }) {
         <ReadField label="L1 Status" value={report.l1_status ? report.l1_status.charAt(0).toUpperCase() + report.l1_status.slice(1) : ''} />
       </div>
 
-      {(report.l1_issue_statement || report.l1_issue_pillar?.length > 0 || report.l1_rectification_done) &&
+      {(report.l1_issue_statement || report.l1_issue_pillar?.length > 0 || report.l1_issue_type || report.l1_rectification_done) &&
         <div className="mb-6 space-y-3">
           {report.l1_issue_statement &&
             <div>
@@ -44,6 +44,12 @@ export default function L1ReadOnly({ report }) {
               {report.l1_issue_pillar.map((p, i) => (
                 <span key={i} className="text-xs font-mono bg-primary/10 text-primary px-2 py-0.5 rounded">{p || 'Other'}</span>
               ))}
+            </div>
+          }
+          {report.l1_issue_type &&
+            <div className="flex flex-wrap gap-1.5 items-center">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-mono mr-1">Issue Type:</p>
+              <span className="text-xs font-mono bg-secondary text-secondary-foreground px-2 py-0.5 rounded">{report.l1_issue_type}</span>
             </div>
           }
           {report.l1_rectification_done &&
@@ -199,6 +205,13 @@ export default function L1ReadOnly({ report }) {
             <p>
               • <span className="text-muted-foreground">Issue Pillar:</span>{' '}
               {report.l1_issue_pillar.filter(Boolean).join(', ')}
+            </p>
+          )}
+
+          {report.l1_issue_type && (
+            <p>
+              • <span className="text-muted-foreground">Issue Type:</span>{' '}
+              {report.l1_issue_type}
             </p>
           )}
 
