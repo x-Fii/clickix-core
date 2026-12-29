@@ -17,6 +17,7 @@ import { appendPdfAttachments, downloadPdfBytes } from '@/lib/claimAttachmentsPd
 import TypeCombobox from '@/components/TypeCombobox';
 import SearchableSelect from '@/components/SearchableSelect';
 import MultiSearchableSelect from '@/components/MultiSearchableSelect';
+import ProjectReferenceInput from '@/components/claims/ProjectReferenceInput';
 import NewQuotationDialog from '@/components/claims/NewQuotationDialog';
 
 const CATEGORIES = [
@@ -884,13 +885,12 @@ export default function ClaimForm() {
                       </div>
                     </td>
                     <td className="py-2 pr-2">
-                      <MultiSearchableSelect
+                      <ProjectReferenceInput
                         values={itemQuoteValues(item)}
                         onChange={(nums) => setItemQuotations(i, nums)}
                         options={linkedQuotationNumbers.map((n) => ({ value: n, label: n }))}
-                        placeholder="Link quotation(s)"
-                        emptyText="No linked quotations"
-                        className="w-full text-xs px-2" />
+                        placeholder="Type or pick..."
+                        emptyText="No linked quotations" />
                     </td>
                     <td className="py-2 pr-2"><Input type="text" inputMode="decimal" value={item.quantity} onChange={(e) => updateItem(i, 'quantity', e.target.value)} className="bg-background text-xs h-8 text-right" /></td>
                     <td className="py-2 pr-2"><Input type="text" inputMode="decimal" value={item.unit_cost} onChange={(e) => updateItem(i, 'unit_cost', e.target.value)} className="bg-background text-xs h-8 text-right" placeholder="0.00" /></td>
