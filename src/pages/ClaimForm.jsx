@@ -438,7 +438,7 @@ export default function ClaimForm() {
   ).map(([site, count]) => ({ site, count, total: averagedItemsTotal * count }));
   const offDayClaimedTotal = offDayClaims.reduce((s, it) => s + (parseFloat(it.claimed) || 0), 0);
   const offDayReplacementTotal = offDayClaims.reduce((s, it) => s + (parseFloat(it.replacement) || 0), 0);
-  const grandTotal = averagedItemsTotal;
+  const grandTotal = itemsTotal;
 
   const linkedQuotationNumbers = Array.from(new Set([
     ...quotations.filter((q) => (form.quotation_ids || []).includes(q.id)).map((q) => q.quotation_number),
@@ -809,7 +809,7 @@ export default function ClaimForm() {
               <h3 className="font-semibold text-sm">Claim Items</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {docCount > 0
-                  ? <>Averaged across <span className="text-primary font-medium">{docCount}</span> document{docCount > 1 ? 's' : ''}: {[...(form.sr_numbers || []), ...(form.ir_numbers || [])].join(', ')}</>
+                  ? <>Linked to <span className="text-primary font-medium">{docCount}</span> document{docCount > 1 ? 's' : ''}: {[...(form.sr_numbers || []), ...(form.ir_numbers || [])].join(', ')}</>
                   : 'Items being claimed (can differ from PR)'}
               </p>
             </div>
@@ -929,15 +929,9 @@ export default function ClaimForm() {
           </div>
           <div className="mt-4 border-t border-border pt-4 flex justify-end">
             <div className="space-y-1 min-w-60">
-              {docCount > 1 && (
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Items Total (raw)</span>
-                  <span className="font-mono">MYR {itemsTotal.toFixed(2)}</span>
-                </div>
-              )}
               <div className="flex justify-between font-semibold text-sm">
-                <span>Items Total{docCount > 1 ? ` (avg / ${docCount} docs)` : ''}</span>
-                <span className="font-mono text-primary">MYR {averagedItemsTotal.toFixed(2)}</span>
+                <span>Items Total</span>
+                <span className="font-mono text-primary">MYR {itemsTotal.toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -1032,8 +1026,8 @@ export default function ClaimForm() {
           <div className="flex justify-end">
             <div className="min-w-60 space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Items Total{docCount > 1 ? ` (avg)` : ''}</span>
-                <span className="font-mono">MYR {averagedItemsTotal.toFixed(2)}</span>
+                <span className="text-muted-foreground">Items Total</span>
+                <span className="font-mono">MYR {itemsTotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Off Day Claimed</span>
@@ -1278,21 +1272,6 @@ export default function ClaimForm() {
                 </div>
               }
 
-              {docCount > 1 &&
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
-                <div style={{ minWidth: '280px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px' }}>
-                    <span style={{ fontSize: '10px', color: '#6b7280' }}>Items Total (raw, {docCount} docs)</span>
-                    <span style={{ fontSize: '11px', fontFamily: 'monospace', color: '#6b7280' }}>MYR {itemsTotal.toFixed(2)}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px' }}>
-                    <span style={{ fontSize: '10px', color: '#6b7280' }}>Items Total (avg / {docCount})</span>
-                    <span style={{ fontSize: '11px', fontFamily: 'monospace', color: '#111827' }}>MYR {averagedItemsTotal.toFixed(2)}</span>
-                  </div>
-                </div>
-              </div>
-              }
-
               {siteSummary.length > 0 &&
               <div style={{ marginBottom: '12px' }}>
                 <div style={{ fontSize: '9px', fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px' }}>Total per Site</div>
@@ -1324,8 +1303,8 @@ export default function ClaimForm() {
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px' }}>
                 <div style={{ minWidth: '280px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px' }}>
-                    <span style={{ fontSize: '11px', color: '#6b7280' }}>Items Total{docCount > 1 ? ' (avg)' : ''}</span>
-                    <span style={{ fontSize: '12px', fontFamily: 'monospace', color: '#111827' }}>MYR {averagedItemsTotal.toFixed(2)}</span>
+                    <span style={{ fontSize: '11px', color: '#6b7280' }}>Items Total</span>
+                    <span style={{ fontSize: '12px', fontFamily: 'monospace', color: '#111827' }}>MYR {itemsTotal.toFixed(2)}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px' }}>
                     <span style={{ fontSize: '11px', color: '#6b7280' }}>Off Day Claimed</span>
