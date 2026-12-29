@@ -93,9 +93,6 @@ export default function ClaimForm() {
   const [items, setItems] = useState(withItemKeys([
   { item_no: 1, description: '', category: '', quotation_id: '', quotation_number: '', quantity: 1, unit_cost: 0, total: 0 }])
   );
-  const [offDayClaims, setOffDayClaims] = useState([
-  { work_date: '', work_type: '', unit: 'Hours', claimed: 0, replacement_date: '', replacement: 0 }]
-  );
   const loadedRef = useRef(false);
   const prPrefillRef = useRef(false);
   const [newQuotationOpen, setNewQuotationOpen] = useState(false);
@@ -131,7 +128,6 @@ export default function ClaimForm() {
         quotation_numbers: Array.isArray(c.quotation_numbers) ? c.quotation_numbers : (c.quotation_number ? [c.quotation_number] : []),
       });
       setItems(withItemKeys(c.items?.length ? c.items : [{ item_no: 1, description: '', category: '', quantity: 1, unit_cost: 0, total: 0 }]));
-      setOffDayClaims(c.off_day_claims?.length ? c.off_day_claims : [{ work_date: '', work_type: '', unit: 'Hours', claimed: 0, replacement_date: '', replacement: 0 }]);
       return c;
     },
     enabled: isEdit
@@ -421,11 +417,6 @@ export default function ClaimForm() {
     toast.success(`${rows.length} item${rows.length > 1 ? 's' : ''} added from ${selected.length} quotation${selected.length > 1 ? 's' : ''}`);
   };
 
-  const updateOffDay = (i, field, val) => {
-    setOffDayClaims((prev) => prev.map((item, idx) => idx !== i ? item : { ...item, [field]: val }));
-  };
-
-  const addOffDay = () => setOffDayClaims((p) => [...p, { work_date: '', work_type: '', unit: 'Hours', claimed: 0, replacement_date: '', replacement: 0 }]);
 
   const itemsTotal = items.reduce((s, it) => s + (parseFloat(it.total) || 0), 0);
   const docCount = (form.sr_ids?.length || 0) + (form.ir_ids?.length || 0);
@@ -436,8 +427,6 @@ export default function ClaimForm() {
       ...installationReports.filter((r) => (form.ir_ids || []).includes(r.id)).map((r) => r.site_name)
     ].filter(Boolean).reduce((acc, site) => { acc[site] = (acc[site] || 0) + 1; return acc; }, {})
   ).map(([site, count]) => ({ site, count, total: averagedItemsTotal * count }));
-  const offDayClaimedTotal = offDayClaims.reduce((s, it) => s + (parseFloat(it.claimed) || 0), 0);
-  const offDayReplacementTotal = offDayClaims.reduce((s, it) => s + (parseFloat(it.replacement) || 0), 0);
   const grandTotal = itemsTotal;
 
   const linkedQuotationNumbers = Array.from(new Set([
@@ -539,24 +528,24 @@ export default function ClaimForm() {
   };
 
   const handleSave = (status) => {
-    saveMutation.mutate({ ...form, items: itemsForSave(items), off_day_claims: offDayClaims, subtotal: itemsTotal, grand_total: grandTotal, status: status || form.status });
+    saveMutation.mutate({ ...form, items: itemsForSave(items), subtotal: itemsTotal, grand_total: grandTotal, status: status || form.status });
   };
 
   const handleApprove = () => {
     const today = format(new Date(), 'yyyy-MM-dd');
     setForm((f) => ({ ...f, status: 'approved', approved_date: f.approved_date || today }));
-    saveMutation.mutate({ ...form, status: 'approved', approved_date: form.approved_date || today, items: itemsForSave(items), off_day_claims: offDayClaims, subtotal: itemsTotal, grand_total: grandTotal });
+    saveMutation.mutate({ ...form, status: 'approved', approved_date: form.approved_date || today, items: itemsForSave(items), subtotal: itemsTotal, grand_total: grandTotal });
   };
 
   const handleReject = () => {
     setF('status', 'rejected');
-    saveMutation.mutate({ ...form, status: 'rejected', items: itemsForSave(items), off_day_claims: offDayClaims, subtotal: itemsTotal, grand_total: grandTotal });
+    saveMutation.mutate({ ...form, status: 'rejected', items: itemsForSave(items), subtotal: itemsTotal, grand_total: grandTotal });
   };
 
   const handleMarkPaid = () => {
     const today = format(new Date(), 'yyyy-MM-dd');
     setForm((f) => ({ ...f, status: 'paid', paid_date: f.paid_date || today }));
-    saveMutation.mutate({ ...form, status: 'paid', paid_date: form.paid_date || today, items: itemsForSave(items), off_day_claims: offDayClaims, subtotal: itemsTotal, grand_total: grandTotal });
+    saveMutation.mutate({ ...form, status: 'paid', paid_date: form.paid_date || today, items: itemsForSave(items), subtotal: itemsTotal, grand_total: grandTotal });
   };
 
   const handleExportPDF = async () => {
@@ -954,73 +943,6 @@ export default function ClaimForm() {
           )}
         </div>
 
-        {/* Off Day & Hours Claims */}
-        <div className="bg-card border border-border rounded-xl p-6">
-          <div className="flex items-center justify-between pb-3 mb-5 border-b border-border">
-            <div>
-              <h3 className="font-semibold text-sm">Off Day & Hours Claims</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">Claim hours/days worked on weekends or public holidays, offset by replacement time off</p>
-            </div>
-            <Button variant="outline" size="sm" className="gap-1 text-xs" onClick={addOffDay}><Plus size={12} /> Add Row</Button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left pb-2 text-xs font-mono text-muted-foreground uppercase tracking-wider pr-2">Work Date</th>
-                  <th className="text-left pb-2 text-xs font-mono text-muted-foreground uppercase tracking-wider pr-2">Work Type</th>
-                  <th className="text-left pb-2 text-xs font-mono text-muted-foreground uppercase tracking-wider w-24 pr-2">Unit</th>
-                  <th className="text-right pb-2 text-xs font-mono text-muted-foreground uppercase tracking-wider w-20 pr-2">Claimed</th>
-                  <th className="text-left pb-2 text-xs font-mono text-muted-foreground uppercase tracking-wider pr-2">Replacement Date</th>
-                  <th className="text-right pb-2 text-xs font-mono text-muted-foreground uppercase tracking-wider w-20">Replacement</th>
-                  <th className="w-8"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {offDayClaims.map((item, i) =>
-                <tr key={i}>
-                    <td className="py-2 pr-2"><Input type="date" value={item.work_date} onChange={(e) => updateOffDay(i, 'work_date', e.target.value)} className="text-xs h-8 bg-[hsl(var(--popover))] opacity-100" /></td>
-                    <td className="py-2 pr-2">
-                      <Select value={item.work_type || undefined} onValueChange={(v) => updateOffDay(i, 'work_type', v)}>
-                        <SelectTrigger className="bg-background text-xs h-8"><SelectValue placeholder="Type" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Installation">Installation</SelectItem>
-                          <SelectItem value="Attended Maintenance">Attended Maintenance</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </td>
-                    <td className="py-2 pr-2">
-                      <Select value={item.unit || 'Hours'} onValueChange={(v) => updateOffDay(i, 'unit', v)}>
-                        <SelectTrigger className="bg-background text-xs h-8"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Hours">Hours</SelectItem>
-                          <SelectItem value="Days">Days</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </td>
-                    <td className="py-2 pr-2"><Input type="number" value={item.claimed} onChange={(e) => updateOffDay(i, 'claimed', e.target.value)} className="bg-background text-xs h-8 text-right" min="0" step="0.5" /></td>
-                    <td className="py-2 pr-2"><Input type="date" value={item.replacement_date} onChange={(e) => updateOffDay(i, 'replacement_date', e.target.value)} className="bg-background text-xs h-8" /></td>
-                    <td className="py-2"><Input type="number" value={item.replacement} onChange={(e) => updateOffDay(i, 'replacement', e.target.value)} className="bg-background text-xs h-8 text-right" min="0" step="0.5" /></td>
-                    <td className="py-2 pl-2">
-                      <button onClick={() => setOffDayClaims((p) => p.filter((_, idx) => idx !== i))} className="text-muted-foreground hover:text-destructive"><X size={13} /></button>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div className="mt-4 border-t border-border pt-4 flex justify-end gap-6">
-            <div className="flex justify-between font-semibold min-w-48 text-sm">
-              <span>Total Claimed</span>
-              <span className="font-mono text-primary">{offDayClaimedTotal}</span>
-            </div>
-            <div className="flex justify-between font-semibold min-w-48 text-sm">
-              <span>Total Replacement</span>
-              <span className="font-mono text-primary">{offDayReplacementTotal}</span>
-            </div>
-          </div>
-        </div>
-
         {/* Grand Total Summary */}
         <div className="bg-card border border-border rounded-xl p-6">
           <div className="flex justify-end">
@@ -1028,14 +950,6 @@ export default function ClaimForm() {
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Items Total</span>
                 <span className="font-mono">MYR {itemsTotal.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Off Day Claimed</span>
-                <span className="font-mono">{offDayClaimedTotal}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Off Day Replacement</span>
-                <span className="font-mono">{offDayReplacementTotal}</span>
               </div>
               <div className="flex justify-between font-semibold border-t border-border pt-2">
                 <span>Grand Total</span>
@@ -1232,46 +1146,6 @@ export default function ClaimForm() {
                 </div>
               }
 
-              {offDayClaims.some((o) => o.work_date || o.claimed) &&
-              <div style={{ marginBottom: '20px' }}>
-                  <div style={{ background: '#eff6ff', borderLeft: '4px solid #2563eb', padding: '6px 12px', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: '700', color: '#1d4ed8' }}>Off Day & Hours Claims</span>
-                    <span style={{ fontSize: '9px', color: '#6b7280', marginLeft: '8px' }}>(Weekends / Public Holidays — time off in lieu)</span>
-                  </div>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', marginBottom: '16px' }}>
-                    <thead>
-                      <tr style={{ background: '#f3f4f6' }}>
-                        {['Work Date', 'Work Type', 'Unit', 'Claimed', 'Replacement Date', 'Replacement'].map((h, i) =>
-                      <th key={h} style={{ padding: '7px 10px', textAlign: i === 3 || i === 5 ? 'right' : 'left', color: '#374151', fontWeight: '700', fontSize: '9px', textTransform: 'uppercase', border: '1px solid #e5e7eb' }}>{h}</th>
-                      )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {offDayClaims.filter((o) => o.work_date || o.claimed).map((item, i) =>
-                    <tr key={i} style={{ background: i % 2 === 0 ? '#ffffff' : '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-                          <td style={{ padding: '7px 10px', border: '1px solid #e5e7eb' }}>{item.work_date || '—'}</td>
-                          <td style={{ padding: '7px 10px', color: '#6b7280', border: '1px solid #e5e7eb' }}>{item.work_type || '—'}</td>
-                          <td style={{ padding: '7px 10px', color: '#6b7280', border: '1px solid #e5e7eb' }}>{item.unit || 'Hours'}</td>
-                          <td style={{ padding: '7px 10px', textAlign: 'right', fontFamily: 'monospace', border: '1px solid #e5e7eb' }}>{item.claimed || 0}</td>
-                          <td style={{ padding: '7px 10px', border: '1px solid #e5e7eb' }}>{item.replacement_date || '—'}</td>
-                          <td style={{ padding: '7px 10px', textAlign: 'right', fontWeight: '700', fontFamily: 'monospace', border: '1px solid #e5e7eb' }}>{item.replacement || 0}</td>
-                        </tr>
-                    )}
-                    </tbody>
-                  </table>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '24px', marginBottom: '12px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', minWidth: '160px' }}>
-                      <span style={{ fontSize: '10px', color: '#6b7280' }}>Total Claimed</span>
-                      <span style={{ fontSize: '11px', fontWeight: '700', fontFamily: 'monospace', color: '#111827' }}>{offDayClaimedTotal}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', minWidth: '160px' }}>
-                      <span style={{ fontSize: '10px', color: '#6b7280' }}>Total Replacement</span>
-                      <span style={{ fontSize: '11px', fontWeight: '700', fontFamily: 'monospace', color: '#111827' }}>{offDayReplacementTotal}</span>
-                    </div>
-                  </div>
-                </div>
-              }
-
               {siteSummary.length > 0 &&
               <div style={{ marginBottom: '12px' }}>
                 <div style={{ fontSize: '9px', fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px' }}>Total per Site</div>
@@ -1305,14 +1179,6 @@ export default function ClaimForm() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px' }}>
                     <span style={{ fontSize: '11px', color: '#6b7280' }}>Items Total</span>
                     <span style={{ fontSize: '12px', fontFamily: 'monospace', color: '#111827' }}>MYR {itemsTotal.toFixed(2)}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px' }}>
-                    <span style={{ fontSize: '11px', color: '#6b7280' }}>Off Day Claimed</span>
-                    <span style={{ fontSize: '12px', fontFamily: 'monospace', color: '#111827' }}>{offDayClaimedTotal}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px' }}>
-                    <span style={{ fontSize: '11px', color: '#6b7280' }}>Off Day Replacement</span>
-                    <span style={{ fontSize: '12px', fontFamily: 'monospace', color: '#111827' }}>{offDayReplacementTotal}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', borderTop: '2px solid #2563eb' }}>
                     <span style={{ fontSize: '12px', fontWeight: '700', color: '#111827' }}>Grand Total</span>

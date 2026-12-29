@@ -26,6 +26,7 @@ import InstallationReports from './pages/InstallationReports';
 import InstallationReportForm from './pages/InstallationReportForm';
 import InstallationReportDetail from './pages/InstallationReportDetail';
 import Inventory from './pages/Inventory';
+import OffDayClaims from './pages/OffDayClaims';
 
 
 import InstallationPDFTest from './pages/InstallationPDFTest';
@@ -99,6 +100,7 @@ const AuthenticatedApp = () => {
           <Route path="/claims/new" element={<ClaimForm />} />
           <Route path="/claims/:id" element={<ClaimForm />} />
           <Route path="/inventory" element={<Inventory />} />
+          <Route path="/off-day-claims" element={<OffDayClaims />} />
         </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />

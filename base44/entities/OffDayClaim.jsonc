@@ -1,0 +1,98 @@
+{
+  "name": "OffDayClaim",
+  "type": "object",
+  "properties": {
+    "claimant_name": {
+      "type": "string"
+    },
+    "claimant_department": {
+      "type": "string"
+    },
+    "work_date": {
+      "type": "string"
+    },
+    "work_type": {
+      "type": "string",
+      "enum": [
+        "Installation",
+        "Attended Maintenance"
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "Hours",
+        "Days"
+      ],
+      "default": "Hours"
+    },
+    "claimed": {
+      "type": "number"
+    },
+    "replacement_date": {
+      "type": "string"
+    },
+    "replacement": {
+      "type": "number"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "claimant_name",
+    "work_date"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
