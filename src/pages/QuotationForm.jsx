@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import useGoBack from '@/hooks/useGoBack';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,7 @@ const genQuotationNumber = () => `QT-${format(new Date(), 'yyyyMMdd')}-${Math.fl
 export default function QuotationForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack('/quotations');
   const queryClient = useQueryClient();
   const isEdit = !!id;
 
@@ -245,7 +247,7 @@ export default function QuotationForm() {
     <div className="p-6 max-w-4xl mx-auto pb-20">
       <div className="flex flex-wrap items-center justify-between mb-8 gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/quotations')}><ArrowLeft size={16} className="mr-2" /> Back</Button>
+          <Button variant="ghost" size="sm" onClick={goBack}><ArrowLeft size={16} className="mr-2" /> Back</Button>
           <div>
             <h1 className="text-xl font-semibold">{isEdit ? 'Edit Quotation' : 'New Quotation'}</h1>
             <p className="text-xs text-muted-foreground mt-0.5">{form.quotation_number}</p>

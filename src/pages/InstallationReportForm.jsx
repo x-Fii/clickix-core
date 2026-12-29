@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import useGoBack from '@/hooks/useGoBack';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -93,6 +94,7 @@ function SearchableDropdown({ value, options, onValueChange, placeholder, disabl
 export default function InstallationReportForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack('/installation');
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const isEdit = !!id;
@@ -884,7 +886,7 @@ export default function InstallationReportForm() {
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate('/installation')}>
+        <Button variant="ghost" size="icon" onClick={goBack}>
           <ArrowLeft size={16} />
         </Button>
         <div>

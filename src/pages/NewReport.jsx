@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import useGoBack from '@/hooks/useGoBack';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -121,6 +122,7 @@ function SearchableDropdown({ value, options, onValueChange, placeholder, disabl
 
 export default function NewReport() {
   const navigate = useNavigate();
+  const goBack = useGoBack('/reports');
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     running_number: '',
@@ -483,7 +485,7 @@ const addAffectedDeviceItem = (sectionIndex, deviceType) => {
     <div className="p-6 max-w-3xl mx-auto pb-20">
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/reports')}>
+        <Button variant="ghost" size="sm" onClick={goBack}>
           <ArrowLeft size={16} className="mr-2" /> Back
         </Button>
         <div>

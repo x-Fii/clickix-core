@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Search, FileText, Eye, Trash2 } from 'lucide-react';
 import ExportButtons from '@/components/ExportButtons';
+import useUrlState from '@/hooks/useUrlState';
 import { format, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, subDays, isWithinInterval, parseISO } from 'date-fns';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
@@ -50,10 +51,10 @@ const STATUSES = ['all', 'draft', 'submitted', 'approved', 'rejected'];
 export default function Quotations() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [clientFilter, setClientFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [periodFilter, setPeriodFilter] = useState('all');
+  const [search, setSearch] = useUrlState('q', '');
+  const [clientFilter, setClientFilter] = useUrlState('client', 'all');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
+  const [periodFilter, setPeriodFilter] = useUrlState('period', 'all');
   const [deleteId, setDeleteId] = useState(null);
 
   const { data: quotations = [], isLoading } = useQuery({

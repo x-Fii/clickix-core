@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import useGoBack from '@/hooks/useGoBack';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ const Field = ({ label, children }) => (
 export default function PRForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack('/pr');
   const queryClient = useQueryClient();
   const isEdit = !!id;
 
@@ -178,7 +180,7 @@ export default function PRForm() {
     <div className="p-6 max-w-5xl mx-auto pb-20">
       <div className="flex items-start justify-between mb-8 gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/pr')}><ArrowLeft size={16} className="mr-2" /> Back</Button>
+          <Button variant="ghost" size="sm" onClick={goBack}><ArrowLeft size={16} className="mr-2" /> Back</Button>
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-xl font-semibold">{isEdit ? 'Edit Purchase Requisition' : 'New Purchase Requisition'}</h1>

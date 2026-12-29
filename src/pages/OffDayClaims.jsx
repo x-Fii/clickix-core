@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Pencil, Trash2, CalendarClock } from 'lucide-react';
+import useUrlState from '@/hooks/useUrlState';
 import { toast } from 'sonner';
 import ExportButtons from '@/components/ExportButtons';
 
@@ -30,8 +31,8 @@ export default function OffDayClaims() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
   const [editId, setEditId] = useState(null);
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [search, setSearch] = useUrlState('q', '');
+  const [typeFilter, setTypeFilter] = useUrlState('type', 'all');
 
   const { data: records = [], isLoading } = useQuery({
     queryKey: ['offDayClaims'],

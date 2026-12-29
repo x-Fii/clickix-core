@@ -13,6 +13,7 @@ import {
   AlertDialogHeader, AlertDialogTitle } from
 '@/components/ui/alert-dialog';
 import ExportButtons from '@/components/ExportButtons';
+import useUrlState from '@/hooks/useUrlState';
 
 const PERIODS = [
   { key: 'all', label: 'All Time' },
@@ -126,13 +127,13 @@ function CalendarView({ claims, onSelect }) {
 export default function Claims() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useUrlState('q', '');
   const [deleteId, setDeleteId] = useState(null);
-  const [view, setView] = useState('list');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [clientFilter, setClientFilter] = useState('all');
-  const [periodFilter, setPeriodFilter] = useState('all');
-  const [requesterFilter, setRequesterFilter] = useState('all');
+  const [view, setView] = useUrlState('view', 'list');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
+  const [clientFilter, setClientFilter] = useUrlState('client', 'all');
+  const [periodFilter, setPeriodFilter] = useUrlState('period', 'all');
+  const [requesterFilter, setRequesterFilter] = useUrlState('claimant', 'all');
 
   const { data: claims = [], isLoading } = useQuery({
     queryKey: ['claims'],

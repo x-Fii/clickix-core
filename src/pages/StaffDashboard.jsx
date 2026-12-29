@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import useGoBack from '@/hooks/useGoBack';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ const StatCard = ({ icon: Icon, label, value, sub, accent }) => (
 export default function StaffDashboard() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack('/staff');
   const [tab, setTab] = useState('cases');
 
   const { data: staff = [] } = useQuery({ queryKey: ['staff'], queryFn: () => base44.entities.StaffMember.list() });
@@ -120,7 +122,7 @@ export default function StaffDashboard() {
   if (!member) {
     return (
       <div className="p-6">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/staff')} className="mb-4"><ArrowLeft size={16} className="mr-2" /> Back</Button>
+        <Button variant="ghost" size="sm" onClick={goBack} className="mb-4"><ArrowLeft size={16} className="mr-2" /> Back</Button>
         <p className="text-sm text-muted-foreground">Staff member not found.</p>
       </div>
     );
@@ -130,7 +132,7 @@ export default function StaffDashboard() {
     <div className="p-6 space-y-6 max-w-6xl mx-auto pb-20">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/staff')}><ArrowLeft size={16} className="mr-2" /> Back</Button>
+          <Button variant="ghost" size="sm" onClick={goBack}><ArrowLeft size={16} className="mr-2" /> Back</Button>
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-xl font-semibold font-heading">{member.name}</h1>

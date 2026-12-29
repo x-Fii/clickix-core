@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import useGoBack from '@/hooks/useGoBack';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,7 @@ function Field({ label, value }) {
 export default function InstallationReportDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack('/installation');
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const pdfRef = useRef(null);
@@ -799,7 +801,7 @@ export default function InstallationReportDetail() {
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/installation')}>
+          <Button variant="ghost" size="icon" onClick={goBack}>
             <ArrowLeft size={16} />
           </Button>
           <div>

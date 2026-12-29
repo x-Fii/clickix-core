@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import useGoBack from '@/hooks/useGoBack';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -46,6 +47,7 @@ const ReadField = ({ label, value }) =>
 export default function ReportDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack('/reports');
   const queryClient = useQueryClient();
   const printRef = useRef(null);
   const [editing, setEditing] = useState(false);
@@ -1002,7 +1004,7 @@ export default function ReportDetail() {
       {/* Header */}
       <div className="flex items-start justify-between mb-8 gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/reports')}>
+          <Button variant="ghost" size="sm" onClick={goBack}>
             <ArrowLeft size={16} className="mr-2" /> Back
           </Button>
           <div>

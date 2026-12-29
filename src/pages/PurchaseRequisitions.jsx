@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Search, ShoppingCart, Eye, Trash2, Calendar, List, ChevronLeft, ChevronRight } from 'lucide-react';
 import ExportButtons from '@/components/ExportButtons';
+import useUrlState from '@/hooks/useUrlState';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isSameMonth, addMonths, subMonths, parseISO, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfYear, endOfYear, subDays, isWithinInterval } from 'date-fns';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
@@ -135,13 +136,13 @@ function CalendarView({ prs, onSelect }) {
 export default function PurchaseRequisitions() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useUrlState('q', '');
   const [deleteId, setDeleteId] = useState(null);
-  const [view, setView] = useState('list'); // 'list' | 'calendar'
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [clientFilter, setClientFilter] = useState('all');
-  const [periodFilter, setPeriodFilter] = useState('all');
-  const [requesterFilter, setRequesterFilter] = useState('all');
+  const [view, setView] = useUrlState('view', 'list'); // 'list' | 'calendar'
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
+  const [clientFilter, setClientFilter] = useUrlState('client', 'all');
+  const [periodFilter, setPeriodFilter] = useUrlState('period', 'all');
+  const [requesterFilter, setRequesterFilter] = useUrlState('requester', 'all');
 
   const { data: prs = [], isLoading } = useQuery({
     queryKey: ['purchase-requisitions'],

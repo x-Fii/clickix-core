@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ArrowLeft, Plus, X, Save, Download, Send, CheckCircle, XCircle, FileDown, Paperclip, FileSpreadsheet, GripVertical } from 'lucide-react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { toast } from 'sonner';
+import useGoBack from '@/hooks/useGoBack';
 import { format } from 'date-fns';
 import { fetchNextRunningNumber } from '@/lib/runningNumber';
 import { buildElementPdf } from '@/lib/pdfPages';
@@ -52,6 +53,7 @@ export default function ClaimForm() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const goBack = useGoBack('/claims');
   const queryClient = useQueryClient();
   const isEdit = !!id;
 
@@ -581,7 +583,7 @@ export default function ClaimForm() {
       {/* Header */}
       <div className="flex items-start justify-between mb-8 gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/claims')}><ArrowLeft size={16} className="mr-2" /> Back</Button>
+          <Button variant="ghost" size="sm" onClick={goBack}><ArrowLeft size={16} className="mr-2" /> Back</Button>
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-xl font-semibold">{isEdit ? 'Edit Claim' : 'New Claim'}</h1>
